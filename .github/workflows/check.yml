@@ -1,0 +1,27 @@
+name: check
+on:
+  workflow_dispatch:
+concurrency:
+  group: check
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      ROBOT_KEY: ${{ secrets.ROBOT_KEY }}
+      REMOTE_URL: ${{ secrets.REMOTE_URL }}
+      TZ: Asia/Kolkata
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --silent
+      - id: check
+        run: node phone-check.mjs
+      - if: steps.check.outputs.work == 'yes'
+        run: sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-noto-color-emoji >/dev/null 2>&1
+      - if: steps.check.outputs.work == 'yes'
+        run: node run.mjs --phone

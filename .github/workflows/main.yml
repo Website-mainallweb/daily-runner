@@ -1,0 +1,28 @@
+name: main
+on:
+  workflow_dispatch:
+concurrency:
+  group: main
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: write
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      ROBOT_KEY: ${{ secrets.ROBOT_KEY }}
+      REMOTE_URL: ${{ secrets.REMOTE_URL }}
+      TZ: Asia/Kolkata
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --silent
+      - run: sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-noto-color-emoji >/dev/null 2>&1
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: node run.mjs

@@ -1,0 +1,14 @@
+{
+  "name": "runner",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tick": "node run.mjs",
+    "dry": "node run.mjs --dry",
+    "connect": "node connect.mjs",
+    "test-render": "node test-render.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.48.2"
+  }
+}
